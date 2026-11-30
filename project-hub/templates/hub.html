@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Hub</title>
+<!--
+  Project hub starter template (project-hub skill).
+
+  To make a hub from this file:
+  1. Change the brand variables in :root (colours) and the font link below.
+  2. Replace the example data in the HUB object near the end of the page.
+     Every section renders from that data, so updates are data changes.
+  3. Keep the section names (#overview, #whats-left, #decisions, #issues,
+     #changelog). Add optional modules as new views with their own #name.
+  All example content below is made up: replace it before sharing.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+  /* Brand: change these four to the project's own colours. */
+  --brand:#0a5cff;--accent:#e6261f;--good:#00a05a;--warn:#ffb400;
+  --font:Figtree,system-ui,"Segoe UI",sans-serif;
+  --bg:light-dark(#ffffff,#0e1116);--panel:light-dark(#f4f5f7,#171b22);--ink:light-dark(#111418,#eef0f3);
+  --muted:light-dark(#555b66,#a3aab6);--line:light-dark(#e2e4e8,#2a303a);--grey:#8a909b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw)}
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:10px}
+.brand{font-weight:800;font-size:17px;color:var(--ink);text-decoration:none}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.tabs a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+nav.tabs a:hover{background:var(--panel)}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav.tabs .n{font-size:12px;opacity:.7}
+@media(max-width:760px){nav.tabs{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
+main.wrap{padding-top:36px;padding-bottom:72px}
+.view[hidden]{display:none}
+h1{font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:800;font-size:21px;margin:32px 0 12px}
+p{max-width:70ch}
+.lead{font-size:18px;color:var(--muted);margin:0 0 18px}
+.small{font-size:13.5px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.tile{display:grid;gap:2px;padding:14px 16px;border-radius:16px;background:var(--panel);color:var(--ink);text-decoration:none;border-top:6px solid var(--c)}
+.tile b{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-size:14px;color:var(--muted)}
+.note{padding:14px 16px;border-radius:14px;background:var(--panel);max-width:75ch}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--grey) 18%,transparent)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.doing{color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.chip.done,.chip.fixed{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.chip.wait,.chip.blocked,.chip.retest{color:light-dark(#8a5a00,#ffcf5c);background:color-mix(in srgb,var(--warn) 18%,transparent)}
+.chip.open{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.prog{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--panel);margin:10px 0 6px;max-width:560px}
+.prog i{display:block;height:100%}
+.list{list-style:none;margin:0;padding:0;border-radius:16px;overflow:hidden;background:var(--panel)}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 16px}
+.list li+li{border-top:1px solid var(--line)}
+.list p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.toolbar button{font:inherit;font-weight:700;font-size:14px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.toolbar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dec{background:var(--panel);border-radius:18px;padding:18px;margin-bottom:16px;border-left:6px solid var(--accent)}
+.dec.closed{border-left-color:var(--good)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.opt{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.opt.rec{border-color:var(--brand)}
+.opt .r{font-size:11.5px;font-weight:700;color:var(--brand);margin-left:6px}
+.opt p{margin:6px 0 0;font-size:14.5px;color:var(--muted)}
+.log{list-style:none;padding:0;margin:0;border-left:4px solid var(--line)}
+.log li{padding:4px 0 16px 18px}
+.log time{font-weight:800;display:block}
+.empty{padding:16px;border-radius:14px;background:var(--panel);color:var(--muted)}
+@media(max-width:600px){.list li{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#overview" id="brand"></a>
+  <nav class="tabs" aria-label="Hub sections">
+    <a href="#overview">Overview</a>
+    <a href="#whats-left">What's left <span class="n" id="n-left"></span></a>
+    <a href="#decisions">Decisions <span class="n" id="n-dec"></span></a>
+    <a href="#issues">Issues <span class="n" id="n-iss"></span></a>
+    <a href="#changelog">Changelog</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section class="view" id="v-overview">
+  <h1 id="ov-title"></h1>
+  <p class="lead" id="ov-lead"></p>
+  <p><span class="chip doing" id="ov-phase"></span></p>
+  <div class="tiles" id="tiles"></div>
+  <h2>Where we are</h2>
+  <div class="note" id="ov-status"></div>
+  <p class="small" id="ov-setting"></p>
+</section>
+<section class="view" id="v-whats-left" hidden>
+  <h1>What's left</h1>
+  <div class="prog" id="t-prog" role="img"></div><p class="small" id="t-prog-t"></p>
+  <div class="toolbar"><button type="button" data-hide="tasks" aria-pressed="false">Hide done</button></div>
+  <div id="tasks"></div>
+</section>
+<section class="view" id="v-decisions" hidden>
+  <h1>Decisions</h1>
+  <p class="lead">Open questions first, each with options and a recommendation.</p>
+  <div id="decs"></div>
+</section>
+<section class="view" id="v-issues" hidden>
+  <h1>Issues</h1>
+  <div class="prog" id="i-prog" role="img"></div><p class="small" id="i-prog-t"></p>
+  <div class="toolbar"><button type="button" data-hide="issues" aria-pressed="false">Hide fixed</button></div>
+  <div id="issues"></div>
+</section>
+<section class="view" id="v-changelog" hidden>
+  <h1>Changelog</h1>
+  <ol class="log" id="log"></ol>
+</section>
+</main>
+
+<script>
+{
+/* ===== HUB DATA: replace this example content with the project's own. ===== */
+const HUB = {
+  name: 'Example Project',
+  title: 'A one-line summary of what the project is',
+  lead: 'Two sentences: what is being built, for whom, and why.',
+  phase: 'Phase 1: build',
+  status: 'Where things stand in a few sentences: what is done, what is in progress, and what happens next.',
+  offers: 'light', // off | light | normal | auto
+  updated: '1 Dec 2026',
+  tasks: [ // status: todo | doing | blocked | wait | done
+    { group: 'Build', items: [
+      { t: 'Example task that is finished', d: 'One line of detail.', s: 'done' },
+      { t: 'Example task in progress', d: 'Who is on it, or what it needs.', s: 'doing' },
+      { t: 'Example task waiting on a decision', d: 'See Decisions.', s: 'wait' } ] },
+    { group: 'Launch', items: [
+      { t: 'Example task not started', d: '', s: 'todo' } ] }
+  ],
+  decisions: [ // pick: the chosen option key once decided
+    { t: 'Example decision', q: 'The question, in one line?', pick: '', options: [
+      { k: 'A', l: 'First option', p: 'What it means.', rec: true },
+      { k: 'B', l: 'Second option', p: 'What it means.' } ] }
+  ],
+  issues: [ // status: open | retest | fixed
+    { type: 'Bugs', items: [
+      { t: 'Example bug', d: 'Where it happens and how to reproduce it.', s: 'open' },
+      { t: 'Example bug that is fixed', d: 'Fixed in version 1.1.', s: 'fixed' } ] }
+  ],
+  log: [ // newest first
+    { d: '1 Dec 2026', t: 'Hub created from the project-hub template.' }
+  ]
+};
+/* ===== END OF HUB DATA ===== */
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL = { todo:'To do', doing:'Doing', blocked:'Blocked', wait:'Waiting on decision', done:'Done', open:'Open', retest:'Retest', fixed:'Fixed' };
+const chip = s => `<span class="chip ${esc(s)}">${esc(LABEL[s] || s)}</span>`;
+const $ = id => document.getElementById(id);
+const hide = { tasks:false, issues:false };
+
+const tasks = HUB.tasks.flatMap(g => g.items), issues = HUB.issues.flatMap(g => g.items);
+const openTasks = tasks.filter(i => i.s !== 'done').length;
+const openDecs = HUB.decisions.filter(d => !d.pick).length;
+const openIss = issues.filter(i => i.s !== 'fixed').length;
+
+$('brand').textContent = HUB.name; document.title = HUB.name + ' hub';
+$('ov-title').textContent = HUB.title; $('ov-lead').textContent = HUB.lead;
+$('ov-phase').textContent = HUB.phase; $('ov-status').textContent = HUB.status;
+$('ov-setting').textContent = `Hub offers: ${HUB.offers}. Say "hub: off", "light", "normal" or "auto" to change.`;
+$('n-left').textContent = openTasks || ''; $('n-dec').textContent = openDecs || ''; $('n-iss').textContent = openIss || '';
+$('tiles').innerHTML = [['#whats-left','var(--brand)',openTasks,'open tasks'],['#decisions','var(--accent)',openDecs,'decisions waiting'],
+  ['#issues','var(--warn)',openIss,'open issues'],['#changelog','var(--grey)',HUB.updated,'last updated']]
+  .map(([h,c,b,t]) => `<a class="tile" href="${h}" style="--c:${c}"><b>${esc(b)}</b><span>${esc(t)}</span></a>`).join('');
+
+function bar(id, items, segs) {
+  const n = items.length || 1, cnt = s => items.filter(i => i.s === s).length;
+  $(id).innerHTML = segs.map(([s,c]) => `<i style="width:${cnt(s)/n*100}%;background:${c}"></i>`).join('');
+  const txt = segs.map(([s]) => `${cnt(s)} ${LABEL[s].toLowerCase()}`).join(' · ');
+  $(id).setAttribute('aria-label', txt); $(id + '-t').textContent = txt;
+}
+function groups(host, list, key, doneState) {
+  $(host).innerHTML = list.map(g => {
+    const it = g.items.filter(i => !hide[host] || i.s !== doneState);
+    return `<h2>${esc(g[key])}</h2>` + (it.length
+      ? `<ul class="list">${it.map(i => `<li><div><b>${esc(i.t)}</b>${i.d ? `<p>${esc(i.d)}</p>` : ''}</div>${chip(i.s)}</li>`).join('')}</ul>`
+      : '<p class="empty">Nothing open here.</p>');
+  }).join('') || '<p class="empty">Nothing here yet.</p>';
+}
+const draw = () => { groups('tasks', HUB.tasks, 'group', 'done'); groups('issues', HUB.issues, 'type', 'fixed'); };
+bar('t-prog', tasks, [['done','var(--good)'],['doing','var(--brand)'],['wait','var(--warn)'],['blocked','var(--accent)'],['todo','var(--grey)']]);
+bar('i-prog', issues, [['fixed','var(--good)'],['retest','var(--warn)'],['open','var(--accent)']]);
+draw();
+document.querySelectorAll('[data-hide]').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.hide; hide[k] = !hide[k]; b.setAttribute('aria-pressed', hide[k]); draw();
+}));
+
+const decs = HUB.decisions.slice().sort((a, b) => (a.pick ? 1 : 0) - (b.pick ? 1 : 0));
+$('decs').innerHTML = decs.map((d, i) => `<article class="dec${d.pick ? ' closed' : ''}">
+  ${d.pick ? `<span class="chip done">Decided: ${esc(d.pick)}</span>` : '<span class="chip wait">Open</span>'}
+  <h2 style="margin:10px 0 4px">${esc(d.t)}</h2><p style="margin:0">${esc(d.q)}</p>
+  <div class="opts">${d.options.map(o => `<div class="opt${o.rec ? ' rec' : ''}"><b>${esc(o.k)}. ${esc(o.l)}</b>${o.rec ? '<span class="r">Recommended</span>' : ''}<p>${esc(o.p)}</p></div>`).join('')}</div>
+</article>`).join('') || '<p class="empty">No decisions yet.</p>';
+$('log').innerHTML = HUB.log.map(e => `<li><time>${esc(e.d)}</time>${esc(e.t)}</li>`).join('');
+
+const VIEWS = ['overview','whats-left','decisions','issues','changelog'];
+const route = () => {
+  let h = location.hash.slice(1); if (!VIEWS.includes(h)) h = 'overview';
+  VIEWS.forEach(v => { $('v-' + v).hidden = v !== h; });
+  document.querySelectorAll('nav.tabs a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+};
+addEventListener('hashchange', route); route();
+}
+</script>
+</body>
+</html>
