@@ -1,8 +1,14 @@
 # Project hub
 
+[![Security: A — Skills Directory](https://www.skillsdirectory.com/api/skills/rwalkerarn-project-hub/badge)](https://www.skillsdirectory.com/skills/rwalkerarn-project-hub)
+
 A skill that gives an AI assistant one habit: keeping a **living hub page** for each project. The hub holds where things stand, what's left, what was decided and why, and open issues. The AI keeps it up to date as the work happens, so the hub becomes the project's memory between sessions and the place collaborators go to see what's going on.
 
 It grew out of two real hubs: one for a WordPress events platform (rollout, testing, guides, an issues tracker with a progress bar, an ideas inbox) and one for a fitness app (roadmap, what's left, screens, brand history and a UI decision picker).
+
+![A project hub: overview with a line map of its sections, tiles for open tasks, decisions waiting and last update](docs/hub-overview.png)
+
+**Website:** [Project Hub](https://claude.ai/artifact/ETjPgxeFqQSKF9keFz9s79), with three hubs in use and how they're used for feedback, decisions and tracking progress.
 
 ## What the skill does
 
@@ -27,6 +33,17 @@ project-hub/
 The template is a single HTML file with no build step. Change the brand colours at the top and the `HUB` data object near the bottom, and every section updates.
 
 ## Install
+
+**Quickest:** with Node.js installed, run
+
+```
+npx skills add rwalkerarn/project-hub
+```
+
+and pick the assistants to install it for. It's also listed on [Skills Directory](https://www.skillsdirectory.com/skills/rwalkerarn-project-hub).
+
+**By hand:**
+
 
 **Claude (claude.ai, Claude Desktop, Claude Code):** add the `project-hub` folder as a skill. In claude.ai, you can upload it under your skills settings. In Claude Code, copy the folder into `~/.claude/skills/` or into your project's `.claude/skills/`.
 
