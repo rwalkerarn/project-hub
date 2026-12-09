@@ -10,6 +10,8 @@
   To make a hub from this file:
   1. Change the brand variables in :root (colours) and the font link below.
   2. Replace the example data in the HUB object near the end of the page.
+     Decisions always get exactly three options (pictured where it helps),
+     plus None of the above, radio buttons, notes and pasted screenshots.
      Every section renders from that data, so updates are data changes.
   3. Keep the section names (#overview, #whats-left, #decisions, #issues,
      #changelog). Add optional modules as new views with their own #name.
@@ -69,11 +71,26 @@ p{max-width:70ch}
 .toolbar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .dec{background:var(--panel);border-radius:18px;padding:18px;margin-bottom:16px;border-left:6px solid var(--accent)}
 .dec.closed{border-left-color:var(--good)}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
-.opt{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
-.opt.rec{border-color:var(--brand)}
-.opt .r{font-size:11.5px;font-weight:700;color:var(--brand);margin-left:6px}
-.opt p{margin:6px 0 0;font-size:14.5px;color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:760px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;flex-direction:column;gap:6px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.opt:has(input:checked),.none:has(input:checked){border-color:var(--brand);border-style:solid}
+.opt input,.none input{width:20px;height:20px;margin:0 8px 0 0;vertical-align:-4px;accent-color:var(--brand)}
+.opt .r{font-size:11.5px;font-weight:700;color:var(--brand)}
+.opt p{margin:0;font-size:14.5px;color:var(--muted)}
+.pic{display:grid;place-items:center;background:var(--panel);border-radius:10px;padding:10px;min-height:120px}
+.pic img,.pic svg{max-width:100%;max-height:220px;height:auto}
+.none{display:block;margin-top:10px;padding:12px 14px;border:2px dashed var(--line);border-radius:12px;cursor:pointer}
+.none small{display:block;color:var(--muted);margin-left:28px}
+.dec textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.drop{margin-top:8px;padding:12px;border:2px dashed var(--line);border-radius:12px;text-align:center;font-size:14px;color:var(--muted)}
+.drop.on{border-color:var(--brand)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
+.thumbs img{display:block;max-width:200px;max-height:140px}
+.thumbs figcaption{padding:4px 8px}.thumbs button{font:inherit;font-size:12px;border:0;background:none;color:var(--accent);cursor:pointer}
+.send{margin-top:10px;font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:0;background:var(--brand);color:#fff;cursor:pointer}
+.st{font-size:13.5px;color:var(--muted);margin:6px 0 0}.st.err{color:var(--accent)}.warn{color:var(--accent);font-size:14px}
 .log{list-style:none;padding:0;margin:0;border-left:4px solid var(--line)}
 .log li{padding:4px 0 16px 18px}
 .log time{font-weight:800;display:block}
@@ -111,7 +128,7 @@ p{max-width:70ch}
 </section>
 <section class="view" id="v-decisions" hidden>
   <h1>Decisions</h1>
-  <p class="lead">Open questions first, each with options and a recommendation.</p>
+  <p class="lead">Open questions first. Each has three options (pictured where it helps), a recommendation and "None of the above". Pick one, add notes or paste a screenshot, then press Send pick.</p>
   <div id="decs"></div>
 </section>
 <section class="view" id="v-issues" hidden>
@@ -145,10 +162,12 @@ const HUB = {
     { group: 'Launch', items: [
       { t: 'Example task not started', d: '', s: 'todo' } ] }
   ],
-  decisions: [ // pick: the chosen option key once decided
-    { t: 'Example decision', q: 'The question, in one line?', pick: '', options: [
-      { k: 'A', l: 'First option', p: 'What it means.', rec: true },
-      { k: 'B', l: 'Second option', p: 'What it means.' } ] }
+  decisions: [ // always exactly 3 options; pick: the chosen key once decided
+    // Picture per option (optional): fig: ['big text', 'line 1', 'line 2'], or img: 'URL or data: URI'.
+    { id: 'example-layout', t: 'Example decision', q: 'The question, in one line?', pick: '', rec: 'A', why: 'Why A is recommended, in a sentence.', options: [
+      { k: 'A', l: 'First option', p: 'What it means.', fig: ['1', 'First option', 'one line'] },
+      { k: 'B', l: 'Second option', p: 'What it means.', fig: ['2', 'Second option', 'one line'] },
+      { k: 'C', l: 'Third option', p: 'What it means.', fig: ['3', 'Third option', 'one line'] } ] }
   ],
   issues: [ // status: open | retest | fixed
     { type: 'Bugs', items: [
@@ -169,7 +188,7 @@ const hide = { tasks:false, issues:false };
 
 const tasks = HUB.tasks.flatMap(g => g.items), issues = HUB.issues.flatMap(g => g.items);
 const openTasks = tasks.filter(i => i.s !== 'done').length;
-const openDecs = HUB.decisions.filter(d => !d.pick).length;
+const openDecs = HUB.decisions.filter(d => !d.pick).length; // picks sent from the page wait here until the AI records them as pick
 const openIss = issues.filter(i => i.s !== 'fixed').length;
 
 $('brand').textContent = HUB.name; document.title = HUB.name + ' hub';
@@ -203,12 +222,63 @@ document.querySelectorAll('[data-hide]').forEach(b => b.addEventListener('click'
   const k = b.dataset.hide; hide[k] = !hide[k]; b.setAttribute('aria-pressed', hide[k]); draw();
 }));
 
-const decs = HUB.decisions.slice().sort((a, b) => (a.pick ? 1 : 0) - (b.pick ? 1 : 0));
-$('decs').innerHTML = decs.map((d, i) => `<article class="dec${d.pick ? ' closed' : ''}">
+/* Decisions: 3 pictured options + None of the above, radio buttons, notes and pasted screenshots.
+   Picks save to the page's shared storage (db collection "picks", screenshots via assets) when it has one,
+   so the AI can read them; otherwise to this browser only. */
+const figSvg = f => `<svg viewBox="0 0 160 110" aria-hidden="true"><rect x="2" y="2" width="156" height="106" rx="14" fill="none" stroke="currentColor" opacity=".25" stroke-width="2"/><text x="80" y="52" text-anchor="middle" font-size="30" font-weight="800" fill="var(--brand)" font-family="var(--font)">${esc(f[0])}</text><text x="80" y="76" text-anchor="middle" font-size="11" fill="currentColor" font-family="var(--font)">${esc(f[1]||'')}</text><text x="80" y="92" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="var(--font)">${esc(f[2]||'')}</text></svg>`;
+const optPic = o => o.img ? `<div class="pic"><img src="${esc(o.img)}" alt=""></div>` : o.fig ? `<div class="pic">${figSvg(o.fig)}</div>` : '';
+const P = { db:null, assets:null, picks:{}, pend:{}, last:null };
+const did = (d, i) => d.id || 'decision-' + i;
+const thumbs = id => [...((P.picks[id]||{}).files||[]).map(f => `<figure><a href="${esc(f.url || '/_blob/' + encodeURIComponent(f.id))}" target="_blank" rel="noopener"><img src="${esc(f.url || '/_blob/' + encodeURIComponent(f.id))}" alt="${esc(f.name)}"></a><figcaption>${esc(f.name)}</figcaption></figure>`),
+  ...(P.pend[id]||[]).map((f, j) => `<figure><img src="${f.url}" alt=""><figcaption>${esc(f.name)}, not sent yet <button type="button" data-rm="${j}">Remove</button></figcaption></figure>`)].join('');
+const decs = HUB.decisions.map((d, i) => [d, i]).sort((a, b) => (a[0].pick ? 1 : 0) - (b[0].pick ? 1 : 0));
+$('decs').innerHTML = decs.map(([d, i]) => { const id = did(d, i); return `<form class="dec${d.pick ? ' closed' : ''}" data-id="${esc(id)}">
   ${d.pick ? `<span class="chip done">Decided: ${esc(d.pick)}</span>` : '<span class="chip wait">Open</span>'}
   <h2 style="margin:10px 0 4px">${esc(d.t)}</h2><p style="margin:0">${esc(d.q)}</p>
-  <div class="opts">${d.options.map(o => `<div class="opt${o.rec ? ' rec' : ''}"><b>${esc(o.k)}. ${esc(o.l)}</b>${o.rec ? '<span class="r">Recommended</span>' : ''}<p>${esc(o.p)}</p></div>`).join('')}</div>
-</article>`).join('') || '<p class="empty">No decisions yet.</p>';
+  <div class="opts" role="radiogroup" aria-label="${esc(d.q)}">${d.options.slice(0, 3).map(o => `<label class="opt">${optPic(o)}<b><input type="radio" name="pick" value="${esc(o.k)}">${esc(o.k)}. ${esc(o.l)}</b>${(d.rec || (o.rec && o.k)) === o.k ? '<span class="r">Recommended</span>' : ''}<p>${esc(o.p)}</p></label>`).join('')}</div>
+  ${d.options.length !== 3 ? `<p class="warn">This decision has ${d.options.length} options. Hub decisions always get three.</p>` : ''}
+  <label class="none"><input type="radio" name="pick" value="none"><b>None of the above</b><small>Say what you'd prefer in the notes, and new options come back.</small></label>
+  ${d.why ? `<p><b>Recommended: ${esc(d.rec)}.</b> ${esc(d.why)}</p>` : ''}
+  <label class="small" for="n-${esc(id)}" style="display:block;margin-top:10px">Notes</label>
+  <textarea id="n-${esc(id)}" name="note" rows="3" maxlength="5000" placeholder="Why, or what you'd change. Paste a screenshot here."></textarea>
+  <div class="drop" data-drop>Paste or drop screenshots, or <label style="color:var(--brand);text-decoration:underline;cursor:pointer">choose them<input type="file" data-file accept="image/*" multiple hidden></label></div>
+  <div class="thumbs" data-thumbs></div>
+  <button class="send" type="submit">Send pick</button><p class="st" data-st></p></form>`; }).join('') || '<p class="empty">No decisions yet.</p>';
+const say = (f, t, err) => { const el = f.querySelector('[data-st]'); el.textContent = t; el.className = 'st' + (err ? ' err' : ''); };
+function showPicks() { document.querySelectorAll('form.dec').forEach(f => { const p = P.picks[f.dataset.id];
+  f.querySelector('[data-thumbs]').innerHTML = thumbs(f.dataset.id); if (!p || f.dataset.touched) return;
+  const r = f.querySelector(`input[value="${CSS.escape(p.choice)}"]`); if (r) r.checked = true; f.note.value = p.note || '';
+  say(f, `${p.choice === 'none' ? 'None of the above' : 'Picked ' + p.choice}, sent ${new Date(p.at).toLocaleDateString('en-GB', { day:'numeric', month:'short' })}.`); }); }
+function addShots(f, list) { const id = f.dataset.id; P.pend[id] = P.pend[id] || [];
+  for (const x of list) { if (!/^image\//.test(x.type)) continue; P.pend[id].push({ file:x, name:x.name && x.name !== 'image.png' ? x.name : 'screenshot.png', type:x.type, size:x.size, url:URL.createObjectURL(x) }); }
+  f.dataset.touched = '1'; f.querySelector('[data-thumbs]').innerHTML = thumbs(id); say(f, 'Screenshot added. Press Send pick to save it with your pick.'); }
+const toDataUrl = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); });
+const dv = $('decs');
+dv.addEventListener('focusin', e => { const f = e.target.closest('form.dec'); if (f) P.last = f; });
+dv.addEventListener('input', e => { const f = e.target.closest('form.dec'); if (f) f.dataset.touched = '1'; });
+dv.addEventListener('change', e => { const f = e.target.closest('form.dec'); if (!f) return; f.dataset.touched = '1'; if (e.target.matches('[data-file]')) { addShots(f, e.target.files); e.target.value = ''; } });
+dv.addEventListener('click', e => { const b = e.target.closest('button[data-rm]'); if (!b) return; const f = b.closest('form.dec'), x = P.pend[f.dataset.id].splice(+b.dataset.rm, 1)[0]; URL.revokeObjectURL(x.url); f.querySelector('[data-thumbs]').innerHTML = thumbs(f.dataset.id); });
+dv.addEventListener('dragover', e => { const d = e.target.closest('[data-drop]'); if (d) { e.preventDefault(); d.classList.add('on'); } });
+dv.addEventListener('dragleave', e => { const d = e.target.closest('[data-drop]'); if (d) d.classList.remove('on'); });
+dv.addEventListener('drop', e => { const d = e.target.closest('[data-drop]'); if (d) { e.preventDefault(); d.classList.remove('on'); addShots(d.closest('form.dec'), e.dataTransfer.files); } });
+addEventListener('paste', e => { if (location.hash !== '#decisions') return; const f = (document.activeElement && document.activeElement.closest && document.activeElement.closest('form.dec')) || P.last; if (!f) return;
+  const fs = [...(e.clipboardData && e.clipboardData.items || [])].filter(i => i.kind === 'file').map(i => i.getAsFile()).filter(Boolean); if (fs.length) { e.preventDefault(); addShots(f, fs); } });
+dv.addEventListener('submit', async e => { e.preventDefault(); const f = e.target, id = f.dataset.id, c = f.querySelector('input[name=pick]:checked');
+  if (!c) return say(f, 'Choose an option, or None of the above, first.', true);
+  if (c.value === 'none' && !f.note.value.trim()) { f.note.focus(); return say(f, "Add a note saying what you'd prefer.", true); }
+  const btn = f.querySelector('button[type=submit]'); btn.disabled = true; say(f, 'Sending…');
+  try { const pend = P.pend[id] || [], files = ((P.picks[id] || {}).files || []).slice();
+    for (const x of pend) files.push(P.assets ? await P.assets.upload(x.file).then(r => ({ id:r.id, name:x.name, type:r.contentType || x.type, size:r.sizeBytes || x.size }))
+      : { url:await toDataUrl(x.file), name:x.name, type:x.type, size:x.size });
+    const pick = { choice:c.value, note:f.note.value.slice(0, 5000), files, at:new Date().toISOString() };
+    if (P.db) await P.db.doc('picks/' + id).set(pick); else localStorage.setItem('hub-pick-' + id, JSON.stringify(pick));
+    pend.forEach(x => URL.revokeObjectURL(x.url)); P.pend[id] = []; P.picks[id] = pick; delete f.dataset.touched; showPicks();
+    say(f, P.db ? 'Sent. It gets built at the next hub update.' : 'Saved in this browser only: this page has no shared storage, so tell the AI your pick.');
+  } catch (err) { say(f, "Couldn't send: " + (err && err.message || 'try again'), true); }
+  btn.disabled = false; });
+(async () => { try { const cl = window.claude; if (cl && cl.use) { P.db = await cl.use('db'); try { P.assets = await cl.use('assets'); } catch (_) {} } } catch (_) { P.db = null; }
+  if (P.db) P.db.collection('picks').onSnapshot(sn => { P.picks = {}; sn.docs.forEach(d => { P.picks[d.id] = d.data(); }); showPicks(); }, () => {});
+  else { HUB.decisions.forEach((d, i) => { const v = localStorage.getItem('hub-pick-' + did(d, i)); if (v) P.picks[did(d, i)] = JSON.parse(v); }); showPicks(); } })();
 $('log').innerHTML = HUB.log.map(e => `<li><time>${esc(e.d)}</time>${esc(e.t)}</li>`).join('');
 
 const VIEWS = ['overview','whats-left','decisions','issues','changelog'];
