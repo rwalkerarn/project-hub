@@ -29,7 +29,7 @@ If the hub is too long to read in one go, read the overview, what's left and cha
 |---|---|
 | Overview | One-paragraph summary, current phase, a few headline numbers (open items, open decisions, last updated), links into every other section |
 | What's left | Open tasks grouped by area, each with a status: To do, Doing, Blocked, Done |
-| Decisions | Open questions with their options and a recommendation; decided ones keep the choice, the date and the reason |
+| Decisions | Open questions, each with three options, a recommendation and a way to pick in the page (see Decisions below); decided ones keep the choice, the date and the reason |
 | Issues | Bugs and problems found, grouped by type, with status (Open, Fixed, Retest) and a progress bar |
 | Changelog | Dated one-line entries of what changed in the project and on the hub |
 
@@ -41,11 +41,23 @@ If the hub is too long to read in one go, read the overview, what's left and cha
 - Rollout or roadmap: phases, dates, what ships in each
 - Screens or gallery: screenshots and mock-ups
 - Brand or design history: rounds of design with what was shown and the outcome
-- Decision picker: options shown side by side; the owner picks in the page and the AI builds the pick (needs shared storage, see platform notes)
+- Decision picker: built into the template's Decisions view (see Decisions above). It needs shared storage to send picks to the AI (see platform notes)
 - Ideas and feedback inbox: a form for other people to suggest ideas or report issues
 - Analytics or metrics
 
 Start with the core sections only. Add a module the first time there's real content for it.
+
+### Decisions
+
+Every decision on a hub, current and future, follows the same shape:
+
+- **Exactly three options** (A, B and C), plus **None of the above** underneath them. If there are only two real choices, make the third "leave it as it is" or a middle way. If there are more than three, offer the best three.
+- **Show each option visually when it helps:** a mock-up of the screen, a figure, the design, or a picture. Use plain text cards only when the choice isn't visual.
+- **Radio buttons** to choose, one recommended option marked, and one line on why it's recommended.
+- **A notes box**, and a way to **paste, drop or choose screenshots**. The notes and screenshots save together with the pick.
+- Picks save to the page's shared storage (see platform notes), so the AI can read the choice, the note and the screenshots at the next update and build it. Choosing None of the above needs a note, and the AI comes back with three new options.
+
+The template's Decisions view does all of this. When you add a decision, give it an `id`, three options, `rec` and `why`.
 
 ### Status vocabulary
 

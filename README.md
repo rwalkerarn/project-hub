@@ -20,6 +20,7 @@ It grew out of two real hubs: one for a WordPress events platform (rollout, test
   - `hub: auto`: records without asking, then tells you what it added
 - **Keeps the menu from getting bloated.** It checks the hub's navigation and suggests a tidy-up when it gets too big. That means more than 7 top-level items, more than 12 pages in a group, lots of finished items crowding out open ones, a very large page, or a group whose pages don't belong together. It never restructures without asking, and it never deletes content.
 - **Edits safely.** It makes small, targeted changes to the live page, keeps the content as data, and adds a changelog line for every update.
+- **Asks for decisions the same way every time.** Three options, pictured where it helps, plus None of the above, picked with radio buttons. Each has a notes box and pasted screenshots that save with the pick, so the AI can build your choice.
 - **Keeps updates cheap.** On a big hub it splits content into a data file and edits it with small scripted changes, so each update reads a few rows, not the whole page. On a 115 KB hub that cut the tokens read per update from about 33,000 to about 600.
 
 ## What's in this repo
