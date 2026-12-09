@@ -130,6 +130,21 @@ The biggest risk with a big hub is a rewrite that quietly drops content.
 - After a large change, check the page still renders and that section counts match the data.
 - Never put passwords, API keys or tokens on a hub. Say where they're kept instead.
 
+### Keeping updates cheap
+
+A hub gets updated many times a day, and on a big hub, reading the whole page each time is most of the cost. Once the page passes about 50 KB, or it's being updated more than a few times a day:
+
+- **Split layout from content.** `scripts/split_hub.py` (beside this file) moves the page's data into `hub-data.json`, and the page loads that file. Content updates then touch only the data file. The layout file changes only when the layout does.
+- **Read only what changes.** `scripts/hub_edit.py FILE show PATH --grep TEXT` prints just the matching rows. Don't read the whole data file to change one task.
+- **Write changes as small operations.** Put the changes in a short `ops.json` (add, set, replace or log) and run `scripts/hub_edit.py FILE ops ops.json`. It enforces the editing rules: nothing is deleted, a match must find exactly one item, and every update has a changelog line.
+- **Publish from disk.** Where the platform can publish files from disk, publish only `hub-data.json`, so its contents never pass through the conversation.
+- **Keep a working copy, and check it's current.** Keep the data file in the project folder. Before editing, compare the hub's live version with the one you last published. Re-read the data only if someone else has published since.
+- **Pull facts with scripts, not by reading logs.** Gather what changed since the last update (git log, changed notes, new files) with a script, and read the short digest it produces rather than whole session logs. Summarising long logs, if needed, is a job for a small, cheap model.
+- **Skip visual checks for data-only changes.** The script keeps the data valid. Screenshot or render checks are for layout changes.
+- **Keep the working file small.** When finished items far outnumber open ones, move done tasks and old changelog lines into an archive data file that loads only on the archive view.
+
+In practice, on a 115 KB hub, these cut the tokens read per update from about 33,000 (whole page) to about 600 (a few rows plus a short ops file).
+
 ## 6. Look and feel
 
 - Style the hub in the project's own brand: its colours, font and logo. A hub that looks like the product gets used.
@@ -157,6 +172,6 @@ If there's no hosted artifact feature, keep the hub as a single self-contained H
 ## 8. Creating a new hub
 
 1. Ask (once, briefly) for the project name, brand colours or a link to the brand, and who else will read it.
-2. Build the core sections with real content from the conversation so far, not placeholders. Empty sections show a one-line empty state. If `templates/hub.html` sits beside this file, start from it: replace the example data arrays and the brand variables, and keep its structure.
+2. Build the core sections with real content from the conversation so far, not placeholders. Empty sections show a one-line empty state. If `templates/hub.html` sits beside this file, start from it: replace the example data arrays and the brand variables, and keep its structure. Once it grows large, split it as described under Keeping updates cheap.
 3. Add the frequency setting line (default light) and the first changelog entry.
 4. Publish, give the link, and say in one line how offers will work ("I'll offer to add decisions, finished work and new issues at the end of replies. Say 'hub: off' to stop").
